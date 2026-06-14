@@ -1,0 +1,85 @@
+# 动态资源伸缩系统 - 全局配置文件
+
+# Prometheus配置
+prometheus:
+  url: "http://prometheus:9090"
+  scrape_interval: 15s
+  pushgateway_url: "http://prometheus-pushgateway:9091"
+
+# 负载预测配置
+prediction:
+  server_url: "http://load-prediction:5001"
+  lookback: 60
+  horizon: 10
+  model_path: "./models/attention_lstm_model.h5"
+  scaler_path: "./models/scaler.pkl"
+
+# 伸缩触发配置
+scaling_trigger:
+  # 指标权重
+  metric_weights:
+    cpu_usage: 0.30
+    memory_usage: 0.25
+    network_throughput: 0.15
+    disk_io: 0.10
+    request_rate: 0.10
+    response_time: 0.10
+  # 阈值
+  scale_up_base_threshold: 0.75
+  scale_down_base_threshold: 0.30
+  threshold_min: 0.20
+  threshold_max: 0.90
+  threshold_adapt_rate: 0.05
+  # 滑动窗口
+  window_size: 20
+  # 实例限制
+  min_instances: 2
+  max_instances: 20
+  # 检测间隔（秒）
+  check_interval: 60
+
+# Kubernetes调度配置
+k8s_scheduler:
+  server_url: "http://k8s-scheduler:5002"
+  namespace: "default"
+  in_cluster: true
+  # 默认容器配置
+  default_image: "web-service:latest"
+  default_cpu_request: "100m"
+  default_cpu_limit: "500m"
+  default_memory_request: "128Mi"
+  default_memory_limit: "512Mi"
+  # 迁移配置
+  max_migrations: 3
+  overload_threshold: 15
+  idle_threshold: 5
+
+# OpenStack虚拟机配置
+openstack:
+  auth_url: "http://keystone:5000/v3"
+  project_name: "admin"
+  username: "admin"
+  password: "admin"
+  user_domain_name: "Default"
+  project_domain_name: "Default"
+  region_name: "RegionOne"
+  # 虚拟机规格
+  default_flavor: "m1.medium"
+  default_image: "ubuntu-22.04"
+  default_network: "private-net"
+  default_key_name: "cloud-key"
+  # SSH配置
+  ssh_username: "ubuntu"
+  ssh_key_path: null
+  # 虚拟机伸缩阈值
+  vm_scale_up_threshold: 0.80
+  vm_scale_down_threshold: 0.30
+  min_vm_count: 2
+  max_vm_count: 10
+
+# 系统集成配置
+integration:
+  main_server_url: "http://main-server:5005"
+  log_level: "INFO"
+  log_file: null
+  timeout: 30

@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-rules
+  namespace: monitoring
+data:
+  cloud_platform_alerts.yml: |
+    groups:
+      - name: cloud_platform_alerts
+        rules:
+          # CPU使用率告警
+          - alert: HighCPUUsage
+            expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "节点 {{ $labels.instance }} CPU使用率过高"
+              description: "CPU使用率超过80%，当前值: {{ $value }}%"
+
+          # 内存使用率告警
+          - alert: HighMemoryUsage
+            expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "节点 {{ $labels.instance }} 内存使用率过高"
+              description: "内存使用率超过85%，当前值: {{ $value }}%"
+
+          # 磁盘使用率告警
+          - alert: HighDiskUsage
+            expr: (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes)) * 100 > 85
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "节点 {{ $labels.instance }} 磁盘使用率过高"
+              description: "磁盘使用率超过85%，当前值: {{ $value }}%"
+
+          # Pod重启次数告警
+          - alert: PodRestartTooMany
+            expr: increase(kube_pod_container_status_restarts_total[1h]) > 5
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} 重启次数过多"
+              description: "过去1小时重启次数: {{ $value }}"
+
+          # 服务探测失败告警
+          - alert: ServiceProbeFailed
+            expr: probe_success == 0
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "服务 {{ $labels.instance }} 探测失败"
+              description: "业务服务探测失败，请检查服务状态"

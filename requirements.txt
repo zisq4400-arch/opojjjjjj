@@ -1,0 +1,11 @@
+flask>=2.3.0
+tensorflow>=2.12.0
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.2.0
+joblib>=1.2.0
+kubernetes>=27.0.0
+openstacksdk>=1.0.0
+paramiko>=3.0.0
+requests>=2.31.0
+pyyaml>=6.0
